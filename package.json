@@ -1,0 +1,27 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [
+    "this",
+    "is",
+    "a",
+    "backend",
+    "project"
+  ],
+  "homepage": "https://github.com/mohitnaya001/Backend#readme",
+  "bugs": {
+    "url": "https://github.com/mohitnaya001/Backend/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mohitnaya001/Backend.git"
+  },
+  "license": "ISC",
+  "author": "Mr mohit",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

@@ -18,6 +18,14 @@ dotenv.config({
 })
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 connectDB()
+.then(()=>{
+    app.listen(process.env.PORT || 8000,()=>{
+        console.log(`Server Is Running at Port:${process.env.PORT} `)
+    })
+})
+.catch((err)=>{
+    console.log(`MONGO DB connection Failed!!`,err)
+})
 
 
 // app.listen(process.env.PORT,()=>{

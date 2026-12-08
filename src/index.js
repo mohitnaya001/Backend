@@ -1,15 +1,10 @@
 import dns from "node:dns";
 import dotenv from 'dotenv'
-import express from 'express'
+import app from "./app.js";
 import connectDB from "./db/db.js";
 
 
 
-const app = express()
-
-// app.get('/',(req,res)=>{
-//     res.send('Hello world')
-// })
 
 
 

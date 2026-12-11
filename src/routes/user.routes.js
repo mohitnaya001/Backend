@@ -1,5 +1,5 @@
 import { Router } from "express";
-import registerUser from "../controllers/user.controllers.js";
+import {registerUser} from "../controllers/user.controllers.js";
 import { upload } from "../middlewares/multer.middwlwares.js";
 
 const router = Router();

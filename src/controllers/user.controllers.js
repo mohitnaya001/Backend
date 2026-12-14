@@ -4,19 +4,20 @@ import { User } from "../models/user.models.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponce } from "../utils/ApiResponce.js";
 
-const genrerateAccessAndRefreshToken = async(userId)=>{
+const genrerateAccessAndRefreshToken = async (userId) => {
   try {
-    const user =await  User.findById(userId)
-    const accessToken =  user.generateAccessToken()
-    const refreshToken =  user.generateRefreshToken()
-    user.refreshToken,
-    await user.save({ValidateBeforeSave: false})
-    return {accessToken, refreshToken}
-
+    const user = await User.findById(userId);
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+    (user.refreshToken, await user.save({ ValidateBeforeSave: false }));
+    return { accessToken, refreshToken };
   } catch (error) {
-    throw new ApiError(500, "somthing went wrong while generating refresh and access token")
+    throw new ApiError(
+      500,
+      "somthing went wrong while generating refresh and access token"
+    );
   }
-}
+};
 
 const registerUser = asyncHandler(async (req, res) => {
   //get user details from frontend
@@ -86,57 +87,80 @@ const registerUser = asyncHandler(async (req, res) => {
     .json(new ApiResponce(201, createdUser, "User registered Successfully"));
 });
 
-const loginUser = asyncHandler (async (req , res)=>{
-  const {email,password,username} = req.body
+const loginUser = asyncHandler(async (req, res) => {
+  const { email, password, username } = req.body;
 
-  if (!username || !email ){
-    throw new ApiError(400, "Username or password is required")
+  if (!username && !email) {
+    throw new ApiError(400, "Username or password is required");
   }
 
-  const user =await User.findOne({
-    $or: [username, email]
-  })
+  const user = await User.findOne({
+    $or: [{ username }, { email }],
+  });
 
-  if (!user){
-    throw new ApiError(404, "User does not exist")
+  if (!user) {
+    throw new ApiError(404, "User does not exist");
   }
 
-  const isPasswordvalid = await user.isPasswordCorrect(password)
+  const isPasswordvalid = await user.isPasswordCorrect(password);
 
-  if (!isPasswordvalid){
-    throw new ApiError(404,"Password is inCorrect")
+  if (!isPasswordvalid) {
+    throw new ApiError(404, "Password is inCorrect");
   }
 
-  const {accessToken , refreshToken} = await genrerateAccessAndRefreshToken(user._id)
+  const { accessToken, refreshToken } = await genrerateAccessAndRefreshToken(
+    user._id
+  );
 
-  const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
+  const loggedInUser = await User.findById(user._id).select(
+    "-password -refreshToken"
+  );
 
   const options = {
     httpOnly: true,
-    secure: true
-  }
+    secure: true,
+  };
 
   return res
-  .status(200)
-  .cookie("accessToken", accessToken, options)
-  .cookie("refreshToken",refreshToken, options)
-  .json(
-    new ApiResponce(
-      200,
-      {
-        user: loggedInUser,accessToken, refreshToken
+    .status(200)
+    .cookie("accessToken", accessToken, options)
+    .cookie("refreshToken", refreshToken, options)
+    .json(
+      new ApiResponce(
+        200,
+        {
+          user: loggedInUser,
+          accessToken,
+          refreshToken,
+        },
+        "user logged in Successfully"
+      )
+    );
+});
+
+const logoutUser = asyncHandler(async (req, res) => {
+  await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $unset: {
+        refreshToken: undefined,
       },
-      "user logged in Successfully"
-    )
-  )
+    },
+    {
+      returnDocument: "after",
+    }
+  );
 
-})
+  const options = {
+    httpOnly: true,
+    secure: true,
+  };
 
-const logoutUser = asyncHandler(async(req,res))=>{
+  return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json(new ApiResponce(200, {}, "User logged Out"));
+});
 
-}
-
-export {
-  registerUser,
-  
-}
+export { registerUser, loginUser, logoutUser };
